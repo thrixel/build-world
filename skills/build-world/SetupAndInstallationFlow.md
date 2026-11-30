@@ -9,8 +9,8 @@ Lets get you set up to create a game with Thrixel. You'll need a Thrixel account
 the setup, you just click Approve in your browser.
 "
 
-Do NOT ask them which plan they are on. Sign in first and read the real plan off the account;
-asking before sign-in gets you a guess, and a paying user should never be asked at all.
+Do NOT ask them which plan they are on. Sign in first and read the plan and balance from
+`thrixel_account_status`. Budget recommendations depend on those facts and the planned work.
 
 ## What belongs in this file
 
@@ -149,8 +149,9 @@ If they are already signed in, drop the login half and give them just
 
 After the restart you land in Case A, or Case B if the sign-in did not complete.
 
-This blocking rule applies to getting connected ONLY. The upgrade prompt further down is
-explicitly non-blocking - see "HARD STOP 1: the plan question (free plan only)".
+This restart requirement applies to getting connected only. Budget choices are covered in
+SKILL.md under "HARD STOP 1: choose the asset budget before generation". Resolve any required
+budget choice before generation, then keep building without waiting for payment.
 
 ### If `uvx` is missing
 
@@ -181,18 +182,12 @@ The same applies if the Thrixel tools are unavailable for any other reason. With
 
 ## Money: see SKILL.md
 
-The upgrade offer and what to do when the cubes run out **moved to SKILL.md**, under
-"HARD STOP 1: the plan question (free plan only)".
-
-They live there because they are not installation steps. They happen on every game, forever,
-while this file is read once. Leaving them here meant a returning user never saw them: the
-build read their balance, found it fine, and spent it without ever offering the choice.
-
-Follow them from SKILL.md now, at this point in the flow. Do not keep a second copy here - one
-of the two would go stale, and the stale one would be quoting prices.
+Budget planning, top-ups, subscription choices, and the completed-build asset offer are in
+[SKILL.md](SKILL.md), under "HARD STOP 1: choose the asset budget before generation".
+They apply to game building rather than installation, including resumed projects. Follow
+that guidance without keeping a second copy here; prices and account facts come from the tools.
 
 ## Install the engine toolchain
 
 SKILL.md decides WHICH engine. For engine toolchain installation and project setup, see the
 `setup.md` file in the respective engine directory.
-
