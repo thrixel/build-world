@@ -128,6 +128,15 @@ answers the question actually being asked, survives the folder being renamed, an
 answer whether the clone is at `~/.claude/skills/thrixel` or anywhere else. Step 4 reads the remote,
 but only to relabel it, and only after step 3 has already decided this copy was safe to pull.
 
+# Returning to a game
+
+**An update to a published game keeps its existing `game_id` and URL, including in
+a new agent session.** A new title, version number, folder, or build does not make
+it a new publication. Before working on an existing game, read
+[Publication identity](#publication-identity) and recover its saved
+identity. This is also required before every publish, including a folder you did
+not build. A missing local record does not mean the game has never been published.
+
 # What is being asked for - route before you read further
 
 This skill covers three jobs, and only one of them is a build. Decide which one
@@ -139,7 +148,7 @@ asked to publish a folder that starts planning an asset list and calling
 the rest of this file. Continue below.
 
 > The gates from the top of this file apply to route 1, and only to route 1.
-> Routes 2 and 3 spend nothing and publish nothing new, so none of them fires there.
+> Routes 2 and 3 generate no new assets and spend no cubes, so none of them fires there.
 
 **2. Publish a game that already exists** ("publish the game in ~/mygame", "put
 this online", "I have a game folder, can you host it"). **Skip everything between
@@ -1094,7 +1103,7 @@ reads as "I built something, trust me". So, in this order:
 
 - **Yes** -> record the preview clip (next section: thirty seconds, into the same bundle),
   then publish that bundle and give them the public URL as the first line of your reply.
-  Every later change republishes to the same link.
+  Every later publication reuses the same link.
 - **Changes first** -> keep the server up. A rebuild is picked up on their next refresh, so
   every iteration is "rebuilt, refresh and try it" and never a new address. Take it through
   playcheck again before the publish that follows.
@@ -1126,7 +1135,7 @@ you have:
 |---|---|
 | `index.html` at the top, next to `.js` / `.css` / asset folders | Ready. Go to "Check it before it is public". |
 | `package.json`, `src/`, `vite.config.*`, maybe `dist/` | A source tree. **Build it first** - see "Assemble the bundle". Raw source serves a black screen. |
-| `index.html` + `Build/` + `TemplateData/` | A Unity WebGL build. Ready as-is; see [engines/unity.md](engines/unity.md) for the size and memory caveats worth mentioning. |
+| `index.html` + `Build/` + `TemplateData/` | A Unity WebGL build. Ready as-is; see [engines/unity/unity.md](engines/unity/unity.md) for the size and memory caveats worth mentioning. |
 | A folder whose game is one level down (`game/`, `dist/`, `build/`) | Publish THAT folder, not its parent. |
 | `.thrixel/world.json` in the folder or its project | Published before. Publishing again updates that same game at the same link; say so, rather than announcing a new one. |
 | No `index.html` anywhere | Not a web game. Say so plainly and ask what they meant - a Unity/Unreal project folder, a `.exe`, or a Python game cannot be published; thrixel.world serves static web files only. |
@@ -1426,15 +1435,128 @@ takes it back off on the next publish. It shows on every load, a refresh include
 because it is the game's title screen; `?play=1` on the URL skips it outright, which
 is the link to send when you mean "play this" rather than "look at this".
 
+## Publication identity
+
+A published game keeps one `game_id` and one URL through changes to its code,
+title, version number, and build directory. Creating another publication is for
+a separate game or a fork the user requested. Never use it to resolve uncertainty
+about an existing game.
+
+### Recover the destination
+
+At the start of work on an existing game, read `.thrixel/world.json` in that game's
+source root and, if present, its build output. Also check the project's existing
+README or agent instructions for a published URL. Use the individual game's root
+in a repository containing several games. Do not inherit a sibling game's record.
+Recovering identity does not authorize deployment: local edits stay local until
+the user has requested publishing or updating the published game.
+
+Before every publish, call `thrixel_list_games()` and resolve the destination
+against the signed-in account:
+
+- **Saved ID or exact published URL:** locate that entry in the account's list.
+  Pass its `game_id` explicitly to `thrixel_publish_game`. If records disagree,
+  resolve the conflict before publishing. A build-folder record must not silently
+  override a different source-project record.
+- **No saved identity:** compare the account's games with the project and the
+  user's request. Consider earlier titles, version numbers, descriptions, and
+  project associations. Exact title equality is insufficient: "Rally Racer 9 —
+  Startup Fix" and "Rally Racer 16 — Body Dynamics" may be revisions of the same
+  game. A shared asset project or a similar title is evidence to investigate,
+  not permission to overwrite a game.
+- **One clearly established match:** save its identity and update that ID. Do not
+  ask the user for an ID you can retrieve yourself.
+- **Several plausible matches:** ask which existing link should receive the
+  update, presenting titles and URLs. Do not choose the newest entry merely
+  because it is newest, create another copy, or merge/delete previous releases.
+- **No match and no evidence of a previous publication:** a first publish may
+  omit `game_id`. If the tool requires a destination because the account has
+  other games, use `new_game=true` for the new game the user requested after
+  completing this check. When the user says this game is already published but it cannot
+  be found, resolve the account or missing link first.
+
+If listing fails, is unavailable, or a saved ID is absent from the account, stop
+the publish and explain the unresolved destination. Do not treat a lookup error,
+an inaccessible record, or malformed JSON as proof that a new game is needed.
+Continue independent local work while the destination is unresolved.
+
+An unpublished game can be revived using the same ID when requested. A suspended
+game must not be republished under a new identity to evade the suspension. If a
+publish is queued or deploying, check its status before sending another upload.
+
+### Keep the record with the source
+
+Use the MCP client's existing record format. Preserve the actual values returned
+by the tool, for example:
+
+```json
+{
+  "game_id": "<returned game_id>",
+  "slug": "<returned slug>",
+  "url": "https://<returned slug>.thrixel.world",
+  "title": "<returned title>"
+}
+```
+
+Save this as `<game-source-root>/.thrixel/world.json` as soon as an upload response
+provides an ID, even if deployment is pending or failed. If the tool did not yet
+return a URL, use `null` until it does. This file contains no credentials. Keep it
+with the source when moving or sharing the project, outside disposable build
+output. In the project's existing README or agent instructions, add a short
+publication note pointing to this file and stating that updates reuse its ID.
+Preserve unrelated project instructions.
+
+When the local tool exposes `source_directory`, pass the individual game's
+persistent source root so it can recover and save identity outside build output.
+This is especially useful for custom or nested paths such as `Builds/WebGL`.
+
+Recent local MCP clients write a record automatically in the uploaded directory
+and also its parent when the directory is named `dist`, `build`, or `out`. Verify
+that the source copy exists. For custom or nested output paths such as
+`Builds/WebGL`, or an older client, save the source copy yourself. Keep any output
+copy consistent with the source record. The `.thrixel` directory is excluded from
+the published bundle; do not copy the record into `public/` or embed it in game code.
+
+When there is no persistent filesystem, recover identity from the account list
+each session and keep the ID and URL in the project's persistent notes if available.
+Do not rely on a prior conversation being available.
+
+### Publish and retry
+
+For updates, call `thrixel_publish_game(..., game_id="<resolved id>")` and verify
+that the response refers to that same ID. Use `thrixel_update_game` only for
+metadata changes such as a rename. A duplicate warning from the publish tool is
+a reason to resolve the existing destination, not to bypass it.
+
+If the response times out or fails after upload, keep the returned ID and check
+the account's list. If no ID was returned, reconcile the list with the attempted
+publication before retrying. Do not retry by dropping `game_id`, deleting the
+record, changing the title, or setting `new_game=true`.
+
+Use `new_game=true`, when the tool exposes it, only for a separate publication
+the user explicitly requested. Omit the old `game_id` in that call. For a fork,
+keep the original game's source and record separate from the fork's source and
+new record so subsequent edits cannot switch the original to the fork's URL.
+If the client lacks `new_game` and cannot create a separate publication without
+reusing the original record or bypassing a duplicate warning, stop and explain
+that the client needs updating. Do not risk overwriting the original.
+
 ## Publish
 
 Use `thrixel_publish_game` if your Thrixel MCP server has it. **If the tool is not in your
 tool list, publishing has not reached your server version yet: say the feature is rolling
 out and offer the localhost URL instead. Do not attempt the REST API by hand.**
 
+**Resolve the destination first:** follow [Publication identity](#publication-identity).
+For an update, pass the recovered `game_id` explicitly as below. Omit it only for a
+first publication or an explicitly requested separate copy established by that check.
+`thrixel_update_game` changes metadata;
+deploying changed game files uses `thrixel_publish_game` with the same `game_id`.
+
 ```
 thrixel_publish_game(
     directory="<the assembled bundle>",
+    game_id="<the existing game's id from the identity check>",
     title="Order Up!",
     prompt="a restaurant game where I plate dishes before the timer runs out",
     tokens=184000,
@@ -1511,6 +1633,9 @@ The project is attached for you - the MCP server knows which one the assets came
 out of, so there is nothing to look up and nothing to pass.
 
 It zips the directory, uploads it, waits for the deploy and returns the live URL.
+As soon as a response supplies a `game_id`, preserve it in the source project's
+`.thrixel/world.json` as described in Publication identity, even if deployment is
+still pending or failed. Check that an update returned the expected ID and URL.
 Give the user the URL as the first line of your reply - it is the thing they asked
 for. A random address like `zesty-panda-14743.thrixel.world` is normal and is
 theirs permanently.
@@ -1534,17 +1659,16 @@ tool returns the discounted checkout, and only for an account that qualifies.
 
 ## After the first publish
 
-- **Updates:** republish with the same `game_id` - the link never changes, and the old
+- **Updates:** recover the saved identity using [Publication identity](#publication-identity)
+  and republish with the same `game_id` - the link never changes, and the old
   version keeps serving until the new one is fully deployed, so a failed republish never
   takes a live game down. Offer this when the user makes further changes to a published game.
 - **One game, one link, across sessions.** A publish records the game in
-  `.thrixel/world.json` in the game folder (and in the project folder when you publish
-  `dist/`), and the next publish of that folder updates the same game on its own, even in
-  a new conversation. Keep that file. If the folder has none, check `thrixel_list_games()`
-  before a first publish: a game the user already published under this name gets its
-  `game_id`, not a second link. The tool holds back a publish whose title or project
-  matches an existing game and names it; pass that `game_id`, or `new_game=true` only when
-  the user wants a separate game at a new link.
+  `.thrixel/world.json`. Keep a copy with the source, outside disposable build output,
+  and follow Publication identity when resuming the project. If the account has games
+  and the tool has no saved destination, choose an existing `game_id` or use
+  `new_game=true` for a separate game the user requested. A changed title or version
+  number alone does not establish a new game.
 - **Unpublish** takes the game offline immediately; the address stays theirs and
   republishing revives it.
 - **Sharing is by link, and that is already the default.** The game's address is
@@ -1571,6 +1695,8 @@ tool returns the discounted checkout, and only for an account that qualifies.
 
 The user does not have to be building anything to ask about what they have already
 published. Answer these directly, without touching the rest of this file.
+For an update, use [Publication identity](#publication-identity) to
+recover and retain the destination across sessions before calling publish.
 
 **If these tools are not in your tool list**, publishing has not reached your Thrixel
 MCP server version yet. Say so in one line, tell them upgrading the server brings it,
