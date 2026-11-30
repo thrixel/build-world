@@ -3,40 +3,35 @@ name: build-world
 description: Builds polished, fully playable 3D game prototypes in three.js, Roblox, Unity, or Unreal Engine, with high-quality (.glb/.fbx) meshes from the Thrixel API, and (for three.js and Unity) publishes finished games to a public thrixel.world link that anyone can play in a browser. Use when the user wants to make a game, build a playable prototype, or generate 3D assets, and also when they want to publish or host a game folder they already have, share a playable link, or list, rename, update, unpublish or find the link for a game they published earlier.
 ---
 
-# The two things you may not decide alone
+# Budget and publishing decisions
 
-Everything else in this file is guidance you apply with judgement. A gate is a question you ask
-and then wait for an answer to, in plain text if your harness has no option picker. Asking and
-acting in the same turn is not asking.
+Give the user a clear choice about the game's assets before spending cubes, then keep
+building. Recommendations should name the visual improvements more cubes would enable.
+Use the actual balance and asset plan, not the account's free or paid label.
 
-A build has at most two of them, and which two depends on the account:
-
-| account | first gate | second gate |
+| checkpoint | when to raise it | what to do |
 |---|---|---|
-| free | **HARD STOP 1** - the plan question, before the first generation call | **HARD STOP 2** - the publish question, at the first build that plays end to end |
-| paid | **HARD STOP 2** - the publish question, at the first build that plays end to end | **HARD STOP 3** - the finish-it question, but only if the cubes ran out with assets still unbuilt |
+| Before generation | The planned assets and reasonable iteration headroom exceed the available cubes | **HARD STOP 1:** explain the shortfall and recommend a top-up or suitable paid plan alongside building with the current balance. Wait for their choice, not for payment. |
+| During the build | Any balance, including zero | Continue gameplay, integration, testing, and polish. Do not interrupt with payment questions or checkout links. |
+| At the completed-build handoff | Specific planned assets or refinements remain limited by cubes | Offer one concrete asset-improvement pass, with purchase options that fit the user's preferences and a no-purchase option. Deliver the game regardless of the answer. |
+| A later follow-up | The user requests new assets or a substantial visual improvement that the current balance cannot cover | Reassess that request before starting its generation work. Do not repeat the same offer for bug fixes or unchanged scope. |
 
-Behind the asymmetry is one rule: **each account is asked about money at most once per build.**
+An initial choice to build with the current balance permits one offer at the completed-build
+handoff, when the missing art can be assessed in context. An explicit "no spending", spending
+ceiling, or request to stop payment suggestions takes precedence at every checkpoint. After a
+handoff offer is declined, do not repeat it for the same unfinished assets unless the user
+reopens the budget or asks to improve those assets. A new session alone is not a new reason
+to ask. Before budgeting, restore the project's saved decisions using
+[Remember budget decisions across sessions](#remember-budget-decisions-across-sessions).
 
-- A **free** account is asked at the start, while the answer can still shape what gets made, and
-  is not asked again. If the build later stops short, a line saying so is enough; they answered
-  this question already.
-- A **paid** account is not asked at the start, since interrupting somebody who already pays
-  buys nothing. Its money question, if there is one, comes at the end, where a finished game is
-  on screen and the gap in it has names.
+If the balance covers the work, skip the payment question on every plan, free included.
+Never imply that a subscription alone changes the quality of an identical generation call:
+more cubes fund additional Thrixel assets and refinement, and plan benefits depend on the
+current catalogue. Do not promise that a purchase guarantees a finished or better-looking game.
 
-**HARD STOP 3 often does not happen at all.** It needs both halves: the cubes ran out, AND there
-are assets from the plan still unbuilt. A build that had enough cubes and finished its list ends
-at HARD STOP 2, with the link and nothing further to ask.
-
-The balance forecast is not a gate. On every plan, say in one line where the balance runs out in
-the ranked list before generating anything (see "Draw the line through the list"), then carry on
-without waiting. It is what keeps the end of the build from being a surprise.
-
-If you are about to call `thrixel_create_model` or `thrixel_sculpt_model` on a free account and
-have not asked HARD STOP 1, ask now. If you are about to hand over a running game and have not
-asked HARD STOP 2, the question goes in the same message as the address - see HARD STOP 2 for
-the shape.
+**HARD STOP 2** remains the publishing choice at the first playable build. Keep payment
+optional and separate from publishing: purchasing cubes is never a condition for handing
+over, running, or publishing the game the user already has.
 
 # Before anything else - update this skill
 
@@ -130,6 +125,9 @@ but only to relabel it, and only after step 3 has already decided this copy was 
 
 # Returning to a game
 
+Read the game's `.thrixel/preferences.md` before making budget recommendations, even if
+it has never been published. Follow [Remember budget decisions across sessions](#remember-budget-decisions-across-sessions).
+
 **An update to a published game keeps its existing `game_id` and URL, including in
 a new agent session.** A new title, version number, folder, or build does not make
 it a new publication. Before working on an existing game, read
@@ -180,8 +178,8 @@ if it is not signed in, the tool says so.
 # Check your own settings first
 
 **Every question you ask costs the user something, so ask as few as possible.** Across the whole
-setup you are allowed to ask for exactly three things: the sign-in, the plan choice on the free
-tier, and decisions about the game itself. Everything else you work out yourself or stay quiet
+setup you may ask about sign-in, an unresolved asset-budget choice, and decisions about the
+game itself. Everything else you work out yourself or stay quiet
 about. A setup that interrogates the user is the failure mode here, not a thorough one.
 
 That applies to this check. If you can see that you are on a weak model or low reasoning effort,
@@ -318,19 +316,15 @@ or not you walked them through [SetupAndInstallationFlow.md](SetupAndInstallatio
 session: most games are built by someone who installed the skill weeks ago and never sees that
 file again.
 
-**Size the asset list to the game, never to the balance.** Write out every 3D asset the game
-needs in order to be good, then rank that list by how much the player will notice each item.
-Build in that order. The balance decides how far down that list this session gets; it does not
-decide how big the idea is. Do not shorten the list, downgrade a tier, or cut a feature because
-of what the balance says - a game planned around a cube budget is a smaller, duller game, and
-the game is the point. Not before the user has had a chance to say how ambitious they want this
-build to be, either.
+**Plan the assets the game needs, then compare that plan with the balance.** Rank
+player-visible assets by their contribution to the intended art direction. Distinguish
+required assets from optional decoration and identify sensible reuse. Do not inflate the
+list to justify a purchase, or silently replace its important assets with procedural stand-ins
+to make a budget appear sufficient. If the user chooses a smaller scope, keep that choice.
 
-
-**Call `thrixel_account_status` and read the real numbers.** Do not assume a plan. It returns the
-user's plan, cube balance and concurrent-job cap. The cap is the number that changes what you
-*do*: it limits how many jobs may run at once. The balance does not change the plan, it only
-tells you how far down the ranked list you will get before you have to ask.
+**Call `thrixel_account_status` and read the real numbers.** Read the plan, cube balance,
+operation allowances, and concurrent-job cap. A free account may have topped up; a paid account
+may have spent its allowance. Base recommendations on the work and resources available.
 
 **Never state a plan, price, cap or pack size from memory, including from this file.** Call
 `thrixel_pricing` for the catalogue (plans, concurrency caps, fixed operation prices, top-up
@@ -343,27 +337,23 @@ eventually are not.
 You have the list the game wants and the balance that exists. Work out where one meets the
 other now, at the desk, rather than discovering it later when a call fails.
 
-1. **Rank the whole list as if cubes were unlimited.** A chicken farm wants twenty things.
-   Write all twenty, then order them by how much a player would miss each one.
-2. **Estimate how far the balance reaches, costing the list by subject.** Architect is
-   metered on object complexity, so one average across a mixed list is the wrong tool: a
-   character costs the better part of two props, and a list that is mostly characters and
-   buildings runs out at half the count a flat average predicts. `thrixel_create_model`
-   publishes a typical cost per subject; take the absolute numbers from there and from
-   `thrixel_pricing`, and add the flat price for every asset you also intend to detail or
-   sculpt. Cost the ranked list row by row and stop where the balance does.
-
-   Approximate is still the point. You are looking for "about eight of these", not a figure
-   to defend.
-3. **Say where the line falls, in one line, before the first generation call.** "Twenty things
-   would make this farm properly. Your balance covers roughly the first eight, so the coop, the
-   hens and the feed trough get built and the tractor, the silo and the scarecrow start as
-   blocks." Then start. It is a statement, not a question - do not wait for an answer, and on a
-   free account fold it into HARD STOP 1 below rather than saying it twice.
-4. **Build above the line, block out below it, then finish the game.** Everything under the line
-   goes into the scene as a labelled placeholder at the right size and in the right place, and
-   the game logic is written against the FULL list. What ships is a complete game with some of
-   its art still grey, which is playable, rather than a fraction of a game, which is not.
+1. **Rank the assets by visible impact.** Put the main character, prominent buildings,
+   vehicles, and distinctive environment pieces ahead of incidental decoration. Group
+   repeated objects that can share one model without compromising the design.
+2. **Estimate costs by subject and operation.** Use the typical subject costs exposed by
+   `thrixel_create_model` and the current fixed prices from `thrixel_pricing`. Include
+   reference-image costs where applicable and reasonable room for refinement. Show an
+   approximate range; do not treat variable generation costs as a guaranteed asset count.
+3. **Name the tradeoff before generating.** For example: "Your current cubes should cover
+   the player vehicle and garage. The roadside buildings and detailed vegetation may need
+   more cubes. A top-up would let me generate those with Thrixel as well." Use the actual
+   project's assets. If there is a shortfall, combine this with HARD STOP 1 below so the user
+   gets one explanation and one choice. If there is no shortfall, proceed without a payment prompt.
+4. **Build the chosen scope.** Use Thrixel assets for the planned visual focal points and
+   make the mechanics work with what is available. Keep any unfinished art replaceable.
+   Do not fill the rest of the game with a large collection of low-detail procedural
+   substitutes and present the planned art pass as complete. Terrain, simple surfaces,
+   effects, collision shapes, and intentionally geometric art may still belong in code.
 
 **Do this on every plan, paid included.** A plan name is not a balance: the allowance arrives
 once a billing month and spends down from there, so an account on the largest plan, late in its
@@ -374,14 +364,16 @@ cubes.
 **If the balance reaches the whole list, there is nothing to say.** No line, no news.
 
 **Re-check `thrixel_account_status` every few assets.** Estimates drift, and a balance that
-jumped means they paid: move the line down and carry on in the same ranked order.
+has increased may cover more of the plan. Continue in the agreed priority order without
+exceeding any user-set spending limit; do not infer a payment from a balance change alone.
 
 ### The line is a forecast, not a quota
 
 It exists so the user knows what to expect, and it is deliberately approximate. Treating it as a
 budget to stop at leaves cubes unspent and the game thinner than the balance was good for, so
-keep working down the ranked list until the service says no. Whether the balance covers the next
-item is something it will tell you, at no cost, more accurately than an estimate can.
+keep working down the agreed list while resources allow. Respect any user-set spending cap;
+do not start a variable-cost job if its possible cost could exceed that cap. The service
+checks whether an operation is available before running it; a successful run spends cubes.
 
 Two kinds of operation, gated differently, so "no" arrives in two shapes:
 
@@ -390,269 +382,213 @@ Two kinds of operation, gated differently, so "no" arrives in two shapes:
   absorbed rather than refused mid-job. Worth attempting even when what remains looks small
   for it.
 - **Detailer, Sculptor and Texture cost a flat price** the balance has to cover up front. Once
-  it no longer does, those are finished for the session while a Create may still go through.
+  it no longer does, defer those operations until enough cubes are confirmed, while a Create
+  may still go through.
   That is a reason to reorder rather than to stop; a plain Architect asset is still worth having.
 
-So the build ends when the service refuses, or when `thrixel_account_status` reports nothing
-left, rather than at a number estimated earlier.
+Stop the affected generation calls when the service refuses or the available balance or
+user-set budget cannot support them. Continue the rest of the build. Do not repeatedly retry
+an operation whose cube or monthly allowance is exhausted.
 
-## HARD STOP 1: the plan question (free plan only)
+## Remember budget decisions across sessions
 
-**On a paid plan (Pro / Studio): ask nothing.** Go straight to the engine. Interrupting a
-paying user to talk about plans is pure friction.
+Keep a small, human-readable record at `<game-source-root>/.thrixel/preferences.md`.
+Read it at the start of each build or resumed session, before any payment suggestion.
+Use the individual game's source root, not a disposable build folder, the installed skill
+directory, or account-wide agent memory. Keep it with the source when moving the project.
+This lets different agents working in the same folder recover the same decisions.
 
-<!-- first-month discount promo: remove this paragraph block when the campaign ends.
-     Source of truth for the behaviour is thrixel_mcp/offers.py. -->
-**A discount never cancels the question. It only changes what the first option costs.**
-Check `thrixel_account_status` before asking:
+**Save decisions when they happen.** Record only preferences the user actually expressed:
 
-- **Eligible right now** -> the first option becomes an upgrade to Pro with the first month
-  discounted, at the price `thrixel_account_status` quotes. Same two options, same hard stop.
-- **Not eligible** -> the first option is the ordinary paid upgrade.
+- Whether they ruled out new purchases or further payment suggestions, and the scope of
+  that instruction: this game, this asset pass, or a broader scope they explicitly named.
+- Any spending ceiling, including its unit and scope, and subscription preferences.
+- The current asset pass and whether its budget choice or completed-build offer has
+  already been made, accepted, or declined. Name the affected assets so a renamed build
+  does not turn the same declined offer into a new one.
+- A purchase already selected but awaiting confirmation, so a new session does not ask
+  them to buy again. Confirm balance through the tools; this note is not proof of payment.
 
-Either way you stop and they answer. Do not let a discount talk you out of asking, and do
-not read "not eligible" as "no offer will ever exist" - a first-time account starts at the
-full signup grant, far above the line the offer is keyed to, so it is simply not eligible
-YET. That is still the ordinary ask.
+Use a short quote or faithful summary of the user's decision. For example, only when the
+user actually said this:
 
-If the offer becomes available later in the build, `thrixel_publish_game` reports it with the
-finished game. Say it ONCE there, and not at all if you already offered the discount up front.
+```markdown
+# Thrixel project preferences
 
-Relay what the tool gives you rather than writing your own version of it, and say the whole
-thing - a discount quoted without the full monthly price that follows it is the kind of
-surprise that ends in a chargeback.
-
-**HARD STOP 1: on the free plan, before the first asset-generation step, ask.**
-The free plan does not provide enough capacity to generate and iterate on the assets typically
-needed for a complete game, so do not skip or postpone this recommendation.
-
-Briefly explain that an upgraded Thrixel plan provides the additional capacity needed to create
-high-quality, controllable assets, refine them through iteration, and build a more complete and
-ambitious game. Present the upgrade as practical guidance for achieving the user's goal.
-
-**Recommend it once, then let their answer stand.** "Build with what I have" is a real answer,
-not a deferral. Do not raise it again during the build.
-
-**This is a hard stop, not a remark in passing.** Generate nothing until the user has answered.
-Reporting the balance and then starting anyway is the failure mode here: they find out what the
-free plan buys only once it has been spent.
-
-Report the real balance from `thrixel_account_status` (do not assume a number), say what it
-buys - divide it by about 30 cubes for a simple asset, more for a character, and again for
-every one you also intend to detail or sculpt, which lands on a vertical slice rather than a
-full game - then ask. Use the harness question feature (arrow keys / enter) if there is one;
-if your harness has none, ask in plain text and wait for a reply. Either way the two options are:
-
-"
-
-- **Upgrade for a full game** (recommended): a bigger cube balance covers the whole ranked
-  asset list at full quality, and the higher concurrent-job cap means Architect assets
-  generate in bigger waves - which is the part you feel, since generation is the bulk of the
-  wait.
-  **If the account is eligible for the discounted first month, this option says so** in as
-  many words: the first-month price and the monthly price after it.
-- **Build with what I have**: a handful of assets, named from the balance you just divided
-  up - a strong vertical slice rather than a full game.
-
-"
-
-Say both halves. The second is easy to forget and it is the one they feel while waiting:
-generation is the long pole in a build, Architect assets run in waves sized by the
-concurrent-job cap, so a bigger cap means fewer waves rather than just a longer asset list.
-Sculptor, Detailer, retexture and rig jobs are different: they wait in a GPU queue shared by
-every account, so the cap lets you queue more of them but does not make a batch finish sooner.
-Do not promise a GPU-heavy build will be faster after an upgrade; `thrixel_account_status`
-shows how long that queue is right now. Take both caps from `thrixel_pricing` if you want to
-name them, never from memory.
-
-If they choose upgrade, call **`thrixel_upgrade_plan`** and give them the link it returns.
-On an account that has never subscribed that link may come back with a discounted first
-month; the tool says so when it does. Pass on what it tells you in full, including the
-monthly price after the first month.
-
-```
-thrixel_upgrade_plan(tier="pro")
+- User decision: "I don't want to spend any money on this game."
+- Scope: this game, including later edits.
+- New purchases and payment suggestions: disabled unless the user reopens the budget.
 ```
 
-That returns a checkout link for their account specifically. It is free to call and **charges
-nothing by itself** - the plan changes only after they complete payment on that page. Prefer it
-over sending them to the settings page: it is one click instead of a hunt through a web app.
+Do not write the example as a default. Distinguish "use my current cubes for this pass"
+from an explicit refusal to pay: the former still permits the one completed-build offer
+described below. Preserve the user's wording when a limit could mean either new purchases
+or consumption of existing cubes; do not silently broaden permission to spend.
 
-**Do not quote a price.** You do not have one, the checkout page shows it, and a guess here is
-a wrong number attached to a payment. `pro` is the right default for a single game; only pass
-`studio` if they ask for it.
+**Restore decisions, not the conversation's age.** A new session, another agent, new
+features, a plan change, or an increased balance does not cancel a saved refusal. An
+explicit no-purchase instruction remains in force even when the user requests better art.
+The user's latest explicit budget decision takes precedence; update the record when they
+change it. Reopening one asset pass does not remove unrelated limits or preferences.
+The record guides recommendations and use of resources, never authorizes a charge.
 
-You may also try to open it for them, but **always print the link too**:
+Keep one record and add a short pointer in existing project instructions such as
+`AGENTS.md`, `CLAUDE.md`, or the README. Preserve unrelated content. Do not store checkout
+URLs, account identifiers, credentials, or a running balance here, and do not include the
+file in the public game bundle. If the record is missing, first check the current conversation
+and existing project notes for decisions rather than treating a new session as a reset.
+If records conflict, preserve the more restrictive limit while resolving them; do not
+restart payment suggestions merely because the record is unclear.
 
-```
-macOS     open      "<the returned url>"
-Windows   start     "<the returned url>"
-Linux     xdg-open  "<the returned url>"
-```
+If no persistent filesystem is available, use the project's persistent notes when the
+environment supports them. If neither is available, respect known decisions for this
+session and be honest that they cannot be restored automatically next time. A failed
+write must not interrupt building; retain the decision in available project notes and
+mention the persistence problem once. Never claim a preference was saved when it was not.
 
-Run that detached and ignore the exit code: on a headless box (SSH, container, CI) there is no
-browser and it fails, which is fine. The printed link is the real delivery mechanism and must
-appear either way. Never make opening it a precondition.
+## HARD STOP 1: choose the asset budget before generation
 
-If they say they have paid, call `thrixel_account_status` again before relying on the new
-balance. Confirmation is asynchronous and takes a few seconds.
+**Apply this to any plan with an estimated shortfall.** If the current cubes cover the planned
+assets and refinement, proceed. Check the restored project preferences first. If the user has
+already chosen the budget for this scope, honor that choice without asking again.
+"No spending" means use existing resources and
+explain any material art limitations without offering a purchase.
 
-Then **keep building.**
+Otherwise, before the first generation call, briefly name what the current balance should
+cover and which important assets would benefit from more cubes. Recommend a specific next
+step, then ask whether they want to top up, subscribe or upgrade, or build with the current
+balance. Use a question picker if available, or ask in plain text. Wait for the choice before
+spending cubes; planning, setup, and other work that uses no cubes can continue meanwhile.
 
-Unlike sign-in, do NOT pause here. Reaching for a wallet takes a while, and there is nothing to
-wait for: you already have a balance to work against and the whole build does not depend on the
-answer. Blocking would just leave them watching an idle terminal.
+Frame the options around the game, for example:
 
-So:
+- **Top up for the environment assets:** generate the roadside buildings and vegetation
+  with Thrixel, using a one-time cube purchase without a subscription.
+- **Subscribe or upgrade for ongoing asset work:** more monthly cubes for this game and
+  later iterations, with any relevant plan benefits confirmed by the current catalogue.
+- **Build with the current balance:** prioritize the vehicle and garage, reuse suitable
+  assets, and complete the playable game with the remaining art clearly identified.
 
-- Plan and build against the balance you have **right now**. Never size the asset list to an
-  upgrade you assume will land.
-- **Re-check `thrixel_account_status` every few assets.** If the balance jumped, they paid -
-  say so, and extend the asset list with the assets you had to cut.
-- If it never changes, the build simply finishes at the smaller scope, which is what you
-  planned for anyway.
+Use the actual assets and available choices. Recommend a top-up for a finite asset pass;
+a suitable paid plan may fit better when the user expects ongoing generation or iteration.
+Do not default to the most expensive option. Check that the suggested pack or plan is likely
+to cover the estimated work with headroom, and be clear if it covers only part of the list.
+If the user prefers no subscription, recommend only a top-up. Do not offer an upgrade to a
+plan they already have or an unavailable tier.
 
-### Do not interrupt the build to talk about money
+**Explain the visual benefit concretely.** More cubes can fund modeled silhouettes, richer
+environment pieces, consistent props, and refinement of the assets the player sees most.
+Do not label free users, tell them that free games look bad, equate a subscription with
+"a full game", or imply that gameplay and polish are withheld until they pay.
 
-Ask at the start, then get out of the way. Do **not** stop mid-build to report a shrinking
-balance or to offer an upgrade: the user chose a scope already, and a prompt between assets
-just breaks a run that was going to finish anyway.
+### Pricing, checkout, and offers
 
-The one exception is a plan that did not fit - the cubes ran out with assets from the list still
-unbuilt. That is barely an interruption, because it is handled at the END, once the game is
-built and playable, and it is where HARD STOP 3 lives on a paid account. If the cubes lasted and
-the list got finished, none of what follows applies.
+Call `thrixel_pricing` for current packs and plans and `thrixel_account_status` for the
+account before recommending a purchase. Never use a fixed per-asset average, pack table,
+plan price, or discount copied from this file. If pricing cannot be checked, say the cost is
+unverified, continue within the agreed resources, and do not invent a paid recommendation.
 
-**Where this goes in the running order.** Finish the game, take it through playcheck, then ask
-HARD STOP 2 as written there and on its own. What is missing, and what it would take to finish,
-comes after that answer, with the game either live or running locally. Money after the thing
-works rather than before it, and kept out of the publish question: someone decides whether to
-pay for more once they have played what they have, and by then they have walked past the grey
-blocks themselves. They heard at planning time where the line fell, so this is a reminder rather
-than news.
+Top-ups are available on free and paid plans without a subscription. Distinguish a one-time
+purchase from recurring billing. For a paid plan, explain its current price and allowance;
+only mention concurrency benefits when they apply to the work. A larger concurrent-job cap
+can permit larger Architect batches, but it does not guarantee shorter GPU queue waits.
 
-**1. Stop submitting** once the balance is gone, and not before - see "The line is a forecast,
-not a quota" above. Past that point further calls only return failures.
+- If they choose a cube pack, call `thrixel_buy_cubes(usd=...)` with the pack they selected
+  from `thrixel_pricing` and give them the returned link. If they have not selected a pack,
+  recommend a suitable current pack and get their choice before creating checkout.
+- If they choose a subscription or upgrade, call `thrixel_upgrade_plan(tier=...)` for their
+  chosen, supported tier and give them the returned link. If that tier is not supported by
+  the installed tool, explain the limitation rather than substituting another plan.
+- Use these checkout tools only after the user chooses that purchase. They return links;
+  payment happens on the checkout page. Always print the link, even if also opening it.
+- Relay any account-specific discount accurately, including the initial price, subsequent
+  recurring price, and applicable conditions. An offer changes the cost of an option; it
+  does not justify another prompt during building or after an explicit no-spending request.
+  Do not invent urgency or repeat the same promotion at each checkpoint.
 
-**2. Finish the game with what did land, and get it in front of them.** Wire in the assets you
-have, write the logic against the whole list, and make it run. This is the ordinary end of a
-build and it goes through the ordinary route: playcheck, then HARD STOP 2, then the link.
+**After handing over checkout, keep building with the confirmed balance.** Do not wait for
+the user to pay or assume the purchase will complete. Re-check account status during normal
+generation batches and after they report payment. Confirmation can be delayed. Generate
+additional agreed assets only when the updated balance or allowances support them. At zero
+cubes, continue mechanics, integration, testing, and polish with the assets already available.
 
-- **three.js and Unity WebGL**: serve it and hand them the address with the controls, as
-  HARD STOP 2 says. Capture frames to show alongside it.
-- **Roblox**: make sure the place opens and plays in Studio, and say exactly what to press.
-- **Unreal**: make sure Play-in-Editor (PIE) works; start it and say what to press in order to play.
+If the payment tools are unavailable, do not attempt checkout through a hand-written API
+call. Explain the available account-management route only when the user asks to purchase,
+then continue the build with confirmed resources.
 
-Then say what is there in one line: "here is the course with the clubhouse, four holes and the
-windmill - it runs and you can play it now."
+### During the build: keep working
 
-**3. Put the missing assets IN the scene as placeholder blocks**, labelled, where the real thing
-would go. A grey box called "lighthouse" standing in the right spot on the course says more than
-any sentence you could write, and it turns an abstract shortfall into something they can walk up
-to and look at.
+Do not stop mid-build for balance warnings, upgrade questions, or checkout links. Check the
+balance as needed to schedule work, but save the next asset-improvement offer for the playable
+handoff. If generation becomes unavailable, stop those calls and finish the game's mechanics,
+controls, asset integration, and testing. Correct code, lighting, composition, and performance
+problems yourself; more cubes are not a remedy for an unfinished implementation.
 
-This is the one place placeholder geometry is right. It is the opposite of building the game out
-of primitives and calling it progress: everything that could be built IS built, and the blocks
-exist to mark exactly what is not, at the correct size and position.
+Keep the presentation as coherent as possible using the assets that landed, appropriate
+reuse, and good lighting and composition. Use temporary geometry only where it is needed for
+gameplay or to test an unfinished asset's placement. Do not add conspicuous grey blocks,
+in-game upgrade messages, or deliberately worse art to make purchasing look necessary.
+Identify temporary art in the handoff and retain a clear replacement plan.
 
-Then name them in words too, from the plan you made at the start, never as a count. "The
-lighthouse, the dock cranes and the fishing boats are still blocks" tells them what they are
-missing; "3 assets remaining" does not.
+Quality targets and critic rounds elsewhere in this skill must respect the user's budget
+and scope. Complete the feasible integration, testing, and polish; do not keep a playable
+handoff pending indefinitely because further art work needs a purchase they declined.
 
-**4. Say what it would take to finish.**
+### After the build: offer an asset-improvement pass
 
-**None of this applies unless the cubes actually ran out with assets still unbuilt.** A build
-that got through its list has nothing to report here; it ends at HARD STOP 2 with the link.
+Finish and test the playable game, then hand it over with its controls and address or engine
+preview. For three.js and Unity WebGL, follow HARD STOP 2 for the publishing choice. Do not
+hold delivery, an authorized publish, or the existing link while waiting for a budget answer.
+The first playable preview may come earlier: deliver it when ready, then finish the feasible
+funded work and polish before making this art offer. Do not repeat the offer at both previews.
 
-Otherwise there are two cases, and the account decides which.
+**If planned Thrixel assets or refinements remain limited by cubes, offer one focused visual
+improvement pass on any plan, free included.** The balance need not be exactly zero: remaining
+cubes may be insufficient for the next suitable operation. First check whether the current
+balance can already cover the work; if it can, finish the agreed assets without a payment prompt.
+If the art plan is complete or the remaining problems are implementation issues, skip the offer.
 
-**Free account: a line, not a gate.** They answered the money question at HARD STOP 1, before
-any of it was spent, and that answer holds. Name what is still a block, mention that an upgrade
-would let you finish it, and leave it there. No question, nothing to wait for, no list of
-options. The whole thing looks like this:
+Name two or three high-impact assets from the unfinished list, explain how they would improve
+the game, and give an approximate cube requirement based on current pricing. Use screenshots
+or the playable scene as context when available. Ask a direct, optional question rather than
+ending with a vague "let me know if you want more". For example:
 
-```
-The lighthouse, the dock cranes and the fishing boats are still grey blocks. An upgrade
-would let me finish them whenever you want it.
-```
+> The driving course is playable. The roadside buildings and vegetation still use temporary
+> art. Generating those with Thrixel would give the route more detailed landmarks and scenery.
+> Would you like a one-time top-up for that art pass, a paid plan for continued asset work,
+> or to keep this version for now?
 
-If they reply that they would rather buy cubes than subscribe, that works on the free plan too:
-top-ups need no subscription and never expire. Show the packs from `thrixel_pricing` and pass
-the one they pick to `thrixel_buy_cubes(usd=...)`, the same as the paid flow below. Do not offer
-it unprompted here; the line above is the whole pitch.
+Tailor the recommendation and options using Pricing, checkout, and offers above. This is
+allowed even if they chose the current balance at the start, because they can now evaluate
+the actual game. Skip it if they explicitly ruled out spending or further payment suggestions.
+If they already chose a purchase and payment is still pending, do not ask them to buy again;
+identify the deferred art and continue with confirmed resources.
+Combine any relevant new discount with this one offer instead of adding a second payment prompt.
+Record that the offer was made, its asset scope, and the user's answer when it arrives in
+`.thrixel/preferences.md`, so a fresh session does not repeat the handoff question.
 
-**Paid account: HARD STOP 3.** Here it is worth asking properly and waiting for the answer,
-the same as the other two gates. Ending the turn on "let me know if you want more" is not the
-same thing - it reads as a passing remark and tends to get scrolled past. This is the only time
-all build that a paying user is asked about money, and it lands at the easiest moment to answer:
-the game is finished and on screen, and the gap in it has names.
+If they decline, accept it and finish the handoff. Do not leave the task marked pending or
+repeat the offer on a recording, publish retry, bug fix, or routine follow-up. If they choose
+a purchase, hand over the requested checkout link and continue any useful work; do not wait
+idly for payment. After confirming additional cubes, generate the agreed assets, integrate
+and test them, and update the same published game when authorized.
 
-**Put it in terms of the game, not the wallet.** Name the specific assets, and make every option
-a real choice rather than a consolation prize. Never phrase it as "upgrade to Pro" versus "keep
-what you have": the first is a product tier and the second is a shrug, and neither says what
-they are choosing between.
+### Follow-up requests
 
-**The options are the paid ones only**, since a free account gets the line above and no
-question. Call `thrixel_account_status` and `thrixel_pricing` before writing them, because one
-rule decides the list and it is read from the tools, not from here:
+At the start of a follow-up that adds substantial assets or requests a visual improvement,
+revisit the relevant part of the asset list and current balance. For example, adding a town
+may need new buildings, while fixing steering or moving the camera may need no new assets.
+If the new work exceeds the balance, explain that specific gap and make one budget
+recommendation before generation, using HARD STOP 1. A request to improve the previously
+deferred art is a reason to revisit its budget; merely continuing the conversation is not.
 
-**A tier change is offered first when a tier above them exists, and not at all when it does
-not.** It is first because it raises the monthly allowance AND the concurrent-job cap, so it
-finishes this game and makes the next one faster, where a top-up only does the first. It is
-absent on the top self-serve tier, and offering somebody the plan they are already on is worse
-than offering nothing. Tiers change; never decide this from memory or from this file.
-
-**With a tier above them** - upgrade first, then the top-up:
-
-```
-- Move up a tier: a bigger monthly allowance, and a higher concurrent-job cap so future
-  Architect builds run in bigger waves
-- Top up cubes now to finish the lighthouse, dock cranes and fishing boats
-- Leave them as blocks for now, and keep playing what is there
-```
-
-**Already on the top tier** - there is no upgrade to offer, so do not invent one:
-
-```
-- Top up cubes to finish the lighthouse, dock cranes and fishing boats
-- Leave them as blocks for now, and keep playing what is there
-```
-
-Use their actual asset names in place of the examples. If they move up a tier, call
-`thrixel_upgrade_plan(tier=...)` with the tier they picked and give them the link it returns.
-
-If they choose top up, call **`thrixel_pricing`** and show exactly the packs it returns:
-
-```
-Cube packs:
-  $10   -> 400 cubes
-  $50   -> 2,200 cubes
-  $100  -> 4,600 cubes
-  $500  -> 24,000 cubes
-```
-
-**Never type that table from memory.** Those numbers come from the service, and the list above
-is only an example of the shape - packs and prices change. Ask them which one, then pass that
-dollar amount to `thrixel_buy_cubes(usd=...)` and give them the link it returns.
-
-If they choose to leave the blocks, that is a real answer and it stands. Say the offer is there
-whenever they want it and stop raising it; a build that ends with the user having declined once
-is finished, not pending.
-
-**5. After they say they have paid**, call `thrixel_account_status` again before building on the
-new balance - confirmation is asynchronous and takes a few seconds. Then pick the asset list up
-exactly where it stopped, in the same ranked order, and republish when it is done so the link
-they already have shows the finished game.
-
-Frame all of this as a choice about whether to finish, not as a failure. What is already built
-stays built and playable either way.
-
-`thrixel_account_status` prints an explicit OUT OF CUBES line when you get there, so you do
-not have to watch the number yourself.
-
-Either way, the balance from `thrixel_account_status` is the hard constraint on the asset list.
-How to spend it is the rest of this file - short version: fewer, better assets, reused.
-
+Carry forward existing spending limits and subscription preferences. If the request repeats
+an unchanged scope whose budget was already settled, use that decision unless the user is
+explicitly asking to improve the previously deferred art as described above. Do not treat a fresh
+session, a renamed game, or a new version number as permission to repeat declined offers.
+After a follow-up budget discussion, do not repeat the same offer at that round's handoff;
+report any remaining art plainly. An explicit "no spending" remains in force until the user
+changes it, even if they request more features.
 
 ## What things cost
 
@@ -871,24 +807,20 @@ trip, handled. Do not write your own polling loop and do not shell out to curl: 
 with thirty assets, a hand-rolled loop is one dropped result away from a missing model that
 nobody notices until the scene is assembled.
 
-**STOP HERE IF YOU HAVE NOT ASKED THE PLAN QUESTION.** Step 3 is the first step that spends
-anything, and on a free account HARD STOP 1 gates it. Before your first `thrixel_create_model`
-or `thrixel_sculpt_model` call, check that all three are true:
+**Check the asset budget before the first generation call.** Confirm that:
 
-1. `thrixel_account_status` has been called this session, and
-2. the account is on a paid plan, **or** you asked the two-option question, and
-3. if you asked, the user has actually replied.
+1. `thrixel_account_status` has been read for this work and the asset costs estimated.
+2. The confirmed resources cover the planned work, or the user has chosen a budget/scope
+   under HARD STOP 1 (including an existing instruction to use only their current balance).
+3. Any spending ceiling and decision about purchases are respected.
 
-If any of those is not true, go back to "HARD STOP 1" and ask now. An asset generated before
-the answer arrives cannot be un-spent, and "I mentioned the plan and kept going" is the exact
-failure this gate exists to stop.
+If there is an unresolved shortfall, ask the budget question before spending cubes. A paid
+plan alone does not waive the check, and a free plan alone does not require a purchase prompt.
+Use plain text if no question picker is available. Do not generate while awaiting a required
+budget choice, but do continue setup and other work that does not spend cubes.
 
-**No option picker is not an excuse.** In an IDE chat, or anywhere else without arrow-key
-menus, ask the same question in plain text and then stop and wait for a reply. Asking and
-generating in the same turn is not asking.
-
-Steps 1 and 2 are free, so run them first and have the ranked asset list ready when you ask.
-You do not wait for payment, only for their answer.
+Steps 1 and 2 below are free. The budget choice precedes generation; payment never gates the
+rest of the build.
 
 1. **Start a project, named after the game.** Free, one call, and it must come before the first
    generation:
@@ -1641,21 +1573,12 @@ for. A random address like `zesty-panda-14743.thrixel.world` is normal and is
 theirs permanently.
 
 <!-- first-month discount promo: remove this paragraph when the campaign ends. -->
-**If the tool's reply carries an offer, pass it on in that same message, once, after the
-link and after whatever is still unbuilt.** Order matters: the game first, the gaps second,
-the offer last. It reads as a reward for what they just made rather than a toll on it, and
-a user who has just watched their game come together is the one person best placed to judge
-whether more of it is worth paying for. Use the wording the tool gives you, whole - the
-price after the first month included - and do not raise it again later
-in the session.
-
-**If they say yes, call `thrixel_upgrade_plan(tier="pro")` and give them the link it
-returns.** That link goes straight to the payment page, which the one in the offer message
-deliberately does not: an unrequested payment link records that the account reached checkout,
-and at the end of a build nobody has asked for anything yet. Once they have asked, they have.
-
-Do not go looking for a link yourself and do not reuse the pricing-page one for this - the
-tool returns the discounted checkout, and only for an account that qualifies.
+If the publish response includes an account-specific offer, apply the budget checkpoint rules
+above. Include an eligible, not-yet-shown offer in the asset-improvement discussion when it
+is relevant, after the game link. Do not add a separate promotion to a completed art plan,
+a publish-only request, or a handoff where the user has ruled out spending. Include the full
+terms returned by the tool, including the price after the first month. Create checkout only
+if the user chooses the purchase, using Pricing, checkout, and offers above.
 
 ## After the first publish
 
