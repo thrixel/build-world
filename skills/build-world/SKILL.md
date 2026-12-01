@@ -31,10 +31,10 @@ to use. **Where anything below conflicts with this section, this section wins.**
   and facing the right way, each control doing what the controls line says, whatever the
   player steers facing the way it travels (not backwards or sideways), everything that
   moves in real life moving, nothing blank, black, covered or stuck on a loading message,
-  and a playable phone layout. If it reports a frame took too long to draw, the scene
-  costs more than it needs (the test has no GPU, but phones feel the same cost): cut
-  shadow resolution and soft shadows, lights and separate materials. A run of a heavy
-  scene can outlast one call; collect it with the `playtest_id` it returns. Fix what you
+  and a playable phone layout. It runs on a server with no GPU: when it says the machine
+  was too slow to judge a check, that is the machine, not the game, so judge that check
+  from the screenshots and do not cut the game's visuals to make the test pass. A run of
+  a heavy scene can outlast one call; collect it with the `playtest_id` it returns. Fix what you
   find and playtest again, as many
   rounds as it takes; time spent here is time the user does not spend finding the same
   bugs. Leave `cold_open` off (there is no preview video in this build).
@@ -56,6 +56,8 @@ to use. **Where anything below conflicts with this section, this section wins.**
 - **Then give the user the link.** The publish result carries the game's public
   `https://<slug>.thrixel.world` URL; put it on the first line of your closing message.
   To change the game later, publish again with the same `game_id`: the link stays the same.
+  Before every publish, resolve that `game_id` as in "Publication identity" below: this
+  build keeps no files between conversations, so the account's game list is the record.
 
 # Cubes in this build
 
@@ -695,10 +697,17 @@ sure the game degrades gracefully rather than hanging on a failed fetch.
 
 Use `thrixel_publish_game`.
 
+**Resolve the destination first:** follow "Publication identity" below. For an update,
+pass the recovered `game_id`. Omit it only for a game that check found was never
+published, and then pass `new_game=true` if the account has other games.
+`thrixel_update_game` changes metadata only; new game files go through
+`thrixel_publish_game` with the same `game_id`.
+
 ```
 thrixel_publish_game(
     files={"index.html": "...", "js/main.js": "..."},
     assets={"models/pan.glb": "<submission_id>"},
+    game_id="<the existing game's id, from the identity check>",
     title="Order Up!",
     controls="Arrow keys to move, Space to plate, Esc to pause",
     controls_touch="Drag a dish onto a plate, tap the bell to serve",
@@ -754,9 +763,9 @@ thrixel_publish_game(
 The project is attached for you - the MCP server knows which one the assets came
 out of, so there is nothing to look up and nothing to pass.
 
-It zips the directory, uploads it, waits for the deploy and returns the live URL.
-Give the user the URL as the first line of your reply - it is the thing they asked
-for. A random address like `zesty-panda-14743.thrixel.world` is normal and is
+It packs the files and models, uploads them, waits for the deploy and returns the live
+URL. Check that an update came back with the `game_id` and URL you expected. Give the
+user the URL as the first line of your reply - it is the thing they asked for. A random address like `zesty-panda-14743.thrixel.world` is normal and is
 theirs permanently.
 
 ## After the first publish
@@ -764,11 +773,7 @@ theirs permanently.
 - **Updates:** republish with the same `game_id` - the link never changes, and the old
   version keeps serving until the new one is fully deployed, so a failed republish never
   takes a live game down. Offer this when the user makes further changes to a published game.
-- **One game, one link, across sessions.** Before a first publish, check
-  `thrixel_list_games()`: a game the user already published under this name gets its
-  `game_id`, not a second link. The tool holds back a publish whose title or project
-  matches an existing game and names it; pass that `game_id`, or `new_game=true` only when
-  the user wants a separate game at a new link.
+- **One game, one link, across conversations.** See "Publication identity" below.
 - **Unpublish** takes the game offline immediately; the address stays theirs and
   republishing revives it.
 - **Sharing is by link, and that is already the default.** The game's address is
@@ -790,6 +795,44 @@ theirs permanently.
   > either way - this just asks to have it featured where people browse.
 
   Do not describe the wait as blocking anything, because it does not.
+
+## Publication identity
+
+A published game keeps one `game_id` and one URL through changes to its code, title and
+version number. A new link is for a separate game or a fork the user asked for. Never
+create one to get past uncertainty about an existing game.
+
+This build keeps no files between conversations, so recover the identity from the
+account every time. Before every publish, call `thrixel_list_games()` and resolve the
+destination:
+
+- **An id from earlier in this conversation, or a URL the user gave:** find that entry in
+  the list and pass its `game_id`.
+- **Nothing saved:** compare the account's games with this game and the user's request:
+  earlier titles, version numbers, descriptions, the project. An exact title match is not
+  required: "Rally Racer 9 - Startup Fix" and "Rally Racer 16 - Body Dynamics" may be
+  revisions of one game. A similar title or a shared project is evidence to check, not
+  permission to overwrite a game.
+- **One clear match:** update that `game_id`. Do not ask the user for an id you can look up.
+- **Several plausible matches:** ask which link should get the update, showing titles and
+  URLs. Do not pick the newest just because it is newest, and do not make another copy.
+- **No match and no sign it was published:** a first publish. If the account has other
+  games the tool requires `new_game=true`; pass it only after this check.
+- **The user says it is already published but it is not in the list:** sort out the
+  account or the missing link first.
+
+If the list cannot be read, or a remembered id is not in it, stop the publish and say what
+is unresolved. A lookup error is not proof that a new game is needed. A suspended game is
+never republished under a new id. If a publish is still queued or deploying, check its
+status before uploading again.
+
+**Retries keep the id.** If a publish times out or fails after the upload, keep the
+returned `game_id` and check the list. Never retry by dropping `game_id`, changing the
+title or passing `new_game=true`. A hold-back from the publish tool naming existing games
+is a reason to resolve the destination, not to bypass it.
+
+At the end, name the game's title and link to the user, so a later conversation can find
+it by either.
 
 # Managing published games
 
