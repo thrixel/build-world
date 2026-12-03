@@ -322,6 +322,15 @@ required assets from optional decoration and identify sensible reuse. Do not inf
 list to justify a purchase, or silently replace its important assets with procedural stand-ins
 to make a budget appear sufficient. If the user chooses a smaller scope, keep that choice.
 
+**Reuse what the account already has.** `thrixel_list_assets` lists finished models from every
+project, not just this game's; reusing one costs nothing. Check it before generating, and reuse
+every model that fits, most of all when the balance is low. Copy a model from another project
+into this game's project with `thrixel_copy_asset` (free) and use the copy's `submission_id`, so
+each game's models stay in one project. A game needs **at least three
+distinct Thrixel models** to publish to thrixel.world, and models loaded from other sites do
+not count. If the account cannot reach three (reused plus affordable), tell the user before
+building: insufficient Cubes or assets, top up or subscribe to get more Cubes in order to publish.
+
 **Call `thrixel_account_status` and read the real numbers.** Read the plan, cube balance,
 operation allowances, and concurrent-job cap. A free account may have topped up; a paid account
 may have spent its allowance. Base recommendations on the work and resources available.
