@@ -75,6 +75,15 @@ money beyond that:
   publish now with the blocks, or wait until the account has Cubes again and finish them
   first. Publish only on their answer. Their Cubes and plan are managed in their Thrixel
   account at https://thrixel.com, which is the only place to point them.
+- **Reuse what the account already has.** `thrixel_list_assets` lists finished models from every
+  project, not just this game's, and reusing one costs nothing. Check it before generating and
+  reuse every model that fits, most of all when the balance is low. Copy a model from another
+  project into this game's project with `thrixel_copy_asset` (free) and use the copy's
+  `submission_id`, so each game's models stay in one project.
+- **A game needs at least three distinct Thrixel models to publish;** models loaded from other
+  sites do not count, and labelled blocks are not models. If the account cannot reach three
+  (reused plus affordable), tell the user before building: insufficient Cubes or assets, and
+  their Cubes are managed at https://thrixel.com.
 
 # What is being asked for - route before you read further
 
